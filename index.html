@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="https://blog.sogni.ai/assets/sogni-favicon-32.png?v=sogni1">
+  <link rel="shortcut icon" type="image/png" href="https://blog.sogni.ai/assets/sogni-favicon-32.png?v=sogni1">
+  <link rel="apple-touch-icon" sizes="256x256" href="https://blog.sogni.ai/assets/sogni-apple-touch.png?v=sogni1">
+<title>Edit the Photo, Not the Person: Meet Krea 2 Identity Edit LoRA v1.2 | Sogni</title>
+<meta name="description" content="A quick tutorial for Krea 2 Identity Edit LoRA v1.2 on Sogni: swap outfits, layer clothing, and transfer poses from a sketch, while the face, styling, and scene stay untouched.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://blog.sogni.ai/blogs/krea-2-identity-edit/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sogni">
+<meta property="og:url" content="https://blog.sogni.ai/blogs/krea-2-identity-edit/">
+<meta property="og:title" content="Edit the Photo, Not the Person: Meet Krea 2 Identity Edit LoRA v1.2 | Sogni">
+<meta property="og:description" content="Swap outfits, layer clothing, and transfer poses from a sketch, while the face, styling, and scene stay untouched. A step-by-step identity-editing tutorial.">
+<meta property="og:image" content="https://blog.sogni.ai/blogs/krea-2-identity-edit/assets/pose-transfer-16x9.jpg">
+<meta property="og:image:width" content="2200">
+<meta property="og:image:height" content="1237">
+<meta property="og:image:alt" content="A woman in a burgundy suit moved into a yoga tree pose from an outline drawing with Krea 2 Identity Edit.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Edit the Photo, Not the Person: Meet Krea 2 Identity Edit LoRA v1.2 | Sogni">
+<meta name="twitter:description" content="Swap outfits, layer clothing, and transfer poses from a sketch, the face and scene stay untouched. Unlimited on Sogni Unlimited.">
+<meta name="twitter:image" content="https://blog.sogni.ai/blogs/krea-2-identity-edit/assets/pose-transfer-16x9.jpg">
+<meta property="article:author" content="Sogni Team">
+<meta property="article:published_time" content="2026-07-22">
+<style>
+  :root{
+    --bg:#050704;
+    --panel:#0d100c;
+    --panel-2:#121611;
+    --line:#222a20;
+    --ink:#eef2ea;
+    --muted:#9aa395;
+    --soft:#c5ccbe;
+    --accent:#00ff9d;
+    --accent-2:#00ff9d;
+    --on-accent:#04221b;
+    --magenta:#d24bf5;
+    --radius:18px;
+    --colw:900px;     /* narrow article column (intro / body / cta) */
+    --maxw:1440px;    /* full-width band (banner) */
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  section[id]{scroll-margin-top:92px}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img,video{max-width:100%;display:block}
+
+  .band{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+
+  /* ---------- top nav (reference style) ---------- */
+  .topbar{border-bottom:1px solid var(--line);background:rgba(5,7,4,.9);backdrop-filter:blur(8px);position:sticky;top:0;z-index:50}
+  .topbar .band{display:flex;align-items:center;justify-content:space-between;height:64px;gap:14px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .brand .logo{display:flex;align-items:center}
+  .brand .logo img{height:26px;width:auto;display:block}
+  .brand .logo:hover{text-decoration:none;filter:brightness(1.12)}
+  .brand .slash{color:var(--muted);font-size:18px;font-weight:300}
+  .brand .sub{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
+  .topbar nav{display:flex;align-items:center;gap:22px}
+  .topbar nav a.navlink{color:var(--ink);font-size:14px;font-weight:600}
+  .topbar nav a.navlink:hover{color:var(--accent);text-decoration:none}
+  .topbar nav a.back{color:var(--ink);font-size:14px;font-weight:600;border:1px solid var(--line);padding:9px 18px;border-radius:11px}
+  .topbar nav a.back:hover{border-color:var(--accent);text-decoration:none}
+  .topbar nav a.sub{color:var(--on-accent);background:var(--accent);font-size:14px;font-weight:700;padding:10px 20px;border-radius:11px}
+  .topbar nav a.sub:hover{text-decoration:none;filter:brightness(1.05)}
+  @media(max-width:720px){.brand .sub{display:none}.topbar nav a.navlink{display:none}.topbar nav a.back{display:none}}
+
+  /* ---------- model pills ---------- */
+  .pills{display:flex;flex-wrap:wrap;gap:14px;margin:22px auto 0;max-width:var(--maxw);padding:0 22px}
+  .pill{flex:1 1 240px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:center}
+  .pill b{display:block;color:var(--accent);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}
+  .pill span{color:var(--soft);font-size:12.5px;line-height:1.4}
+
+  /* ---------- typography ---------- */
+  .eyebrow{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;font-weight:700}
+  h1.title{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:.1em 0 .4em;letter-spacing:-.02em}
+  h2{font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:.1em 0 .45em;letter-spacing:-.01em}
+  h3{font-size:clamp(20px,2.4vw,26px);line-height:1.22;margin:.1em 0 .5em;letter-spacing:-.01em}
+  p{color:var(--soft);margin:0 0 1em}
+  .lead{font-size:16px;color:var(--ink)}
+  strong{color:var(--ink)}
+
+  section{padding:20px 0}
+  section.first{padding-top:40px}
+  .prose h2:first-child{margin-top:.15em}
+
+  /* side accents, a sparse dusting of stars in the banner palette, behind the content */
+  .stars{position:fixed;top:0;bottom:0;width:clamp(140px,16vw,300px);z-index:-1;pointer-events:none}
+  .stars::before.stars::after{content:"";position:absolute;inset:0}
+  .stars-left{left:0}
+  .stars-right{right:0}
+  .stars-left::before{background:
+    radial-gradient(circle at 18% 6%,rgba(238,242,234,.55) 0,rgba(238,242,234,.55) .9px,transparent 1.6px),
+    radial-gradient(circle at 55% 12%,rgba(0,255,157,.5) 0,rgba(0,255,157,.5) .8px,transparent 1.5px),
+    radial-gradient(circle at 30% 22%,rgba(210,75,245,.45) 0,rgba(210,75,245,.45) .8px,transparent 1.5px),
+    radial-gradient(circle at 70% 30%,rgba(0,205,255,.4) 0,rgba(0,205,255,.4) 1.1px,transparent 3px),
+    radial-gradient(circle at 12% 38%,rgba(238,242,234,.45) 0,rgba(238,242,234,.45) .7px,transparent 1.4px),
+    radial-gradient(circle at 48% 47%,rgba(0,255,157,.55) 0,rgba(0,255,157,.55) 1px,transparent 1.8px),
+    radial-gradient(circle at 80% 55%,rgba(210,75,245,.4) 0,rgba(210,75,245,.4) .8px,transparent 1.5px),
+    radial-gradient(circle at 25% 64%,rgba(0,205,255,.5) 0,rgba(0,205,255,.5) .8px,transparent 1.5px),
+    radial-gradient(circle at 60% 72%,rgba(238,242,234,.35) 0,rgba(238,242,234,.35) 1.2px,transparent 3px),
+    radial-gradient(circle at 40% 81%,rgba(255,150,60,.4) 0,rgba(255,150,60,.4) .8px,transparent 1.5px),
+    radial-gradient(circle at 15% 89%,rgba(0,255,157,.5) 0,rgba(0,255,157,.5) .9px,transparent 1.6px),
+    radial-gradient(circle at 70% 95%,rgba(210,75,245,.45) 0,rgba(210,75,245,.45) .8px,transparent 1.5px)}
+  .stars-right::before{background:
+    radial-gradient(circle at 75% 8%,rgba(0,220,200,.5) 0,rgba(0,220,200,.5) .9px,transparent 1.6px),
+    radial-gradient(circle at 35% 15%,rgba(238,242,234,.5) 0,rgba(238,242,234,.5) .8px,transparent 1.5px),
+    radial-gradient(circle at 60% 25%,rgba(210,75,245,.45) 0,rgba(210,75,245,.45) .8px,transparent 1.5px),
+    radial-gradient(circle at 22% 34%,rgba(0,255,157,.45) 0,rgba(0,255,157,.45) 1.1px,transparent 3px),
+    radial-gradient(circle at 82% 42%,rgba(238,242,234,.4) 0,rgba(238,242,234,.4) .7px,transparent 1.4px),
+    radial-gradient(circle at 45% 52%,rgba(0,205,255,.55) 0,rgba(0,205,255,.55) .9px,transparent 1.6px),
+    radial-gradient(circle at 15% 61%,rgba(210,75,245,.4) 0,rgba(210,75,245,.4) .8px,transparent 1.5px),
+    radial-gradient(circle at 70% 68%,rgba(0,255,157,.5) 0,rgba(0,255,157,.5) .8px,transparent 1.5px),
+    radial-gradient(circle at 38% 77%,rgba(238,242,234,.35) 0,rgba(238,242,234,.35) 1.2px,transparent 3px),
+    radial-gradient(circle at 85% 84%,rgba(255,150,60,.4) 0,rgba(255,150,60,.4) .8px,transparent 1.5px),
+    radial-gradient(circle at 55% 91%,rgba(0,220,200,.5) 0,rgba(0,220,200,.5) .9px,transparent 1.6px),
+    radial-gradient(circle at 25% 97%,rgba(210,75,245,.4) 0,rgba(210,75,245,.4) .8px,transparent 1.5px)}
+  /* a few softly twinkling ones */
+  .stars::after{animation:twinkle 7s ease-in-out infinite alternate}
+  .stars-left::after{background:
+    radial-gradient(circle at 35% 16%,rgba(0,255,157,.6) 0,rgba(0,255,157,.6) 1px,transparent 2.4px),
+    radial-gradient(circle at 65% 42%,rgba(238,242,234,.55) 0,rgba(238,242,234,.55) 1px,transparent 2.4px),
+    radial-gradient(circle at 20% 58%,rgba(210,75,245,.55) 0,rgba(210,75,245,.55) 1px,transparent 2.4px),
+    radial-gradient(circle at 55% 86%,rgba(0,205,255,.55) 0,rgba(0,205,255,.55) 1px,transparent 2.4px)}
+  .stars-right::after{background:
+    radial-gradient(circle at 58% 12%,rgba(210,75,245,.55) 0,rgba(210,75,245,.55) 1px,transparent 2.4px),
+    radial-gradient(circle at 30% 45%,rgba(0,255,157,.6) 0,rgba(0,255,157,.6) 1px,transparent 2.4px),
+    radial-gradient(circle at 75% 58%,rgba(238,242,234,.55) 0,rgba(238,242,234,.55) 1px,transparent 2.4px),
+    radial-gradient(circle at 42% 88%,rgba(0,220,200,.55) 0,rgba(0,220,200,.55) 1px,transparent 2.4px)}
+  @keyframes twinkle{0%{opacity:.25}100%{opacity:.85}}
+  @media(max-width:900px){.stars{display:none}}
+  .topsec{border-bottom:1px solid var(--line);padding-bottom:46px}
+
+  figcaption{color:var(--muted);font-size:13.5px;margin-top:11px;font-style:italic}
+
+  /* callout */
+  .note{background:linear-gradient(180deg,rgba(0,255,157,.07),rgba(0,255,157,0));border:1px solid var(--line);
+    border-radius:12px;padding:12px 15px;margin:18px 0 0;font-size:13px}
+  .note b{color:var(--accent-2)}
+  .note .m{color:var(--accent);font-style:italic;font-weight:600}
+  .note a{color:var(--accent-2);white-space:nowrap}
+
+  /* hero CTA block */
+  .cta-hero{background:linear-gradient(135deg,rgba(0,255,157,.12),rgba(0,255,157,.03));border:1px solid var(--line);border-radius:18px;padding:36px 30px;text-align:center;margin-top:30px}
+  .cta-hero .cta-eyebrow{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:12px}
+  .cta-hero .cta-h{font-size:clamp(21px,2.7vw,27px);line-height:1.2;margin:0 0 10px;color:var(--ink);letter-spacing:-.01em}
+  .cta-hero .cta-sub{color:var(--soft);font-size:15.5px;margin:0 auto 22px;max-width:540px}
+  .cta-hero .btn{font-size:16px;padding:14px 26px}
+  .cta-hero .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+  /* image lightbox */
+  .lb-zoom{cursor:zoom-in}
+  .lightbox{position:fixed;inset:0;z-index:200;background:rgba(2,4,2,.93);display:none;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:95vw;max-height:92vh;width:auto;border-radius:10px;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.6);cursor:default}
+  .lb-close{position:fixed;top:18px;right:22px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .lb-close:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* buttons */
+  .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .btn{padding:13px 24px;border-radius:11px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;min-width:230px;text-align:center}
+  .btn.primary{background:var(--accent);color:var(--on-accent)}
+  .btn.primary:hover{text-decoration:none;filter:brightness(1.05)}
+  .btn.ghost{border:1px solid var(--line);color:var(--ink)}
+  .btn.ghost:hover{text-decoration:none;border-color:var(--accent)}
+  .btn small{display:block;font-weight:500;font-size:11px;opacity:.75;letter-spacing:.02em;margin-top:2px}
+
+  /* footer (reference style) */
+  footer{border-top:1px solid var(--line);padding:30px 0 42px;color:var(--muted);font-size:13px;margin-top:36px}
+  footer .privacy{text-align:center;margin:0 0 30px}
+  footer .privacy a{color:var(--soft)}
+  footer .fbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer .wordmark{display:inline-flex;align-items:center}
+  footer .wordmark img{height:30px;width:auto;display:block}
+  footer .social{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  footer .social a{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  footer .social a:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+  footer .social svg{width:16px;height:16px;fill:currentColor;display:block}
+
+  /* essay layout */
+  .byline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin:2px 0 18px}
+  .byline b{color:var(--ink);font-weight:700}
+  .byline .sep{opacity:.5}
+  .prose{max-width:var(--colw);margin:0 auto;padding:0 22px}
+  .prose p{font-size:16px}
+  .prose h2{margin-top:1.4em}
+  .prose ul{color:var(--soft);padding-left:1.2em;margin:0 0 1em}
+  .prose li{margin:0 0 .6em}
+  /* retreat timeline */
+  .timeline{position:relative;margin:26px 0 8px;padding-left:26px;border-left:2px solid var(--line)}
+  .tl-item{position:relative;padding:0 0 26px 18px}
+  .tl-item:last-child{padding-bottom:4px}
+  .tl-item::before{content:"";position:absolute;left:-33px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2.5px solid var(--accent)}
+  .tl-date{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .tl-item h3{font-size:18px;margin:.25em 0 .3em}
+  .tl-item p{font-size:14.5px;margin:0;color:var(--soft)}
+  .tl-item .src{font-size:12.5px;color:var(--muted)}
+  /* price comparison card */
+  .price-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;margin:26px 0 8px}
+  .price-card .pc-head{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:18px}
+  .pc-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center}
+  .pc-cell{text-align:center}
+  .pc-cell .model{font-size:13px;color:var(--soft);margin-bottom:6px}
+  .pc-cell .price{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .pc-cell.open .price{color:var(--accent)}
+  .pc-cell .per{font-size:12px;color:var(--muted);margin-top:4px}
+  .pc-vs{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .pc-foot{text-align:center;font-size:12.5px;color:var(--muted);margin-top:16px}
+  @media(max-width:560px){.pc-grid{grid-template-columns:1fr;gap:10px}.pc-vs{justify-self:center}}
+  /* sources appendix */
+  .sources{border-top:1px solid var(--line);margin-top:40px;padding-top:10px}
+  .sources summary{cursor:pointer;font-weight:700;color:var(--ink);padding:14px 0}
+  .sources ol{color:var(--muted);font-size:13.5px;line-height:1.7;padding-left:1.3em}
+  .sources li{margin:0 0 .5em}
+
+  @media(max-width:560px){
+    .band.pills{
+      width:100vw;
+      max-width:100vw;
+      margin-left:calc(50% - 50vw);
+      margin-right:calc(50% - 50vw);
+      padding-left:22px;
+      padding-right:22px;
+    }
+    h1.title,h2,h3{overflow-wrap:anywhere}
+    .cta-hero{padding:28px 20px}
+    .btn{min-width:min(230px,100%)}
+  }
+  /* ---------- tutorial figures ---------- */
+  .shot{margin:26px 0 8px}
+  .shot img{border:1px solid var(--line);border-radius:var(--radius);width:100%}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0 8px}
+  .duo figure{margin:0}
+  .duo img{border:1px solid var(--line);border-radius:var(--radius);width:100%}
+  @media(max-width:560px){.duo{grid-template-columns:1fr}}
+  .prompt{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:10px;padding:12px 16px;margin:14px 0 4px;font-family:ui-monospace,Menlo,monospace;
+    font-size:14px;color:var(--ink)}
+  .prompt b{color:var(--accent);font-family:inherit;font-weight:700;display:block;
+    font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+    background:var(--accent);color:var(--on-accent);font-weight:800;font-size:15px;margin-right:10px;vertical-align:-6px}
+  /* static hero banner (placeholder until final banner) */
+  .hero-banner{max-width:var(--maxw);margin:0 auto;padding:26px 22px 0}
+  .hero-banner img{width:100%;border:1px solid var(--line);border-radius:var(--radius)}
+
+</style>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap");
+
+.bn-header {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  border-bottom: 1px solid rgba(0, 255, 157, 0.16);
+  background:
+    linear-gradient(180deg, rgba(12, 17, 14, 0.92), rgba(9, 13, 11, 0.9)),
+    radial-gradient(circle at 14% 20%, rgba(201, 71, 255, 0.12), transparent 24%),
+    radial-gradient(circle at 82% 8%, rgba(0, 255, 157, 0.1), transparent 18%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.bn-header.bn-header * {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto !important;
+}
+
+.bn-header-inner {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.bn-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  transition: filter 0.2s ease, opacity 0.15s ease;
+}
+
+.bn-brand:hover { opacity: 0.92; }
+.bn-brand:hover .bn-brand-logo {
+  animation-duration: 3.2s;
+  filter: drop-shadow(0 0 16px currentColor);
+}
+
+.bn-header .bn-brand .bn-brand-logo,
+svg.bn-brand-logo {
+  height: 24px !important;
+  width: auto !important;
+  max-width: none !important;
+  display: block;
+  color: #00FF9D;
+  filter: drop-shadow(0 0 10px currentColor);
+  transition: filter 0.2s ease, opacity 0.2s ease;
+  animation: bnBrandLogoShift 9s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes bnBrandLogoShift {
+  0%, 18% {
+    color: #00FF9D;
+    filter: drop-shadow(0 0 10px rgba(0, 255, 157, 0.34));
+  }
+  27%, 43% {
+    color: #00D3FF;
+    filter: drop-shadow(0 0 12px rgba(0, 211, 255, 0.34));
+  }
+  52%, 68% {
+    color: #FF00CF;
+    filter: drop-shadow(0 0 12px rgba(255, 0, 207, 0.28));
+  }
+  77%, 90% {
+    color: #4D40FE;
+    filter: drop-shadow(0 0 12px rgba(77, 64, 254, 0.30));
+  }
+  100% {
+    color: #00FF9D;
+    filter: drop-shadow(0 0 10px rgba(0, 255, 157, 0.34));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bn-brand-logo {
+    animation: none;
+    color: #00FF9D;
+    filter: drop-shadow(0 0 10px rgba(0, 255, 157, 0.34));
+  }
+  .bn-brand:hover .bn-brand-logo {
+    filter: drop-shadow(0 0 14px rgba(0, 255, 157, 0.45));
+  }
+}
+
+.bn-brand-divider {
+  color: #8a9479;
+  font-weight: 300;
+  font-size: 22px;
+  line-height: 1;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.bn-brand-sub {
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c2cdb1;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bn-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.bn-menu {
+  position: relative;
+}
+
+.bn-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(240, 243, 236, 0.78);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.bn-trigger:hover { color: #ffffff; }
+
+.bn-trigger svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  opacity: 0.7;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.bn-menu.is-open .bn-trigger svg {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.bn-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: min(560px, calc(100vw - 32px));
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 255, 157, 0.18);
+  background: rgba(10, 14, 12, 0.98);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  max-height: min(720px, calc(100vh - 120px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: none;
+}
+
+.bn-menu.is-open .bn-dropdown {
+  display: grid;
+  gap: 8px;
+}
+
+.bn-drop-link {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #f3f6f0;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.bn-drop-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-1px);
+}
+
+.bn-drop-link.is-active {
+  background: rgba(0, 255, 157, 0.1);
+  outline: 1px solid rgba(0, 255, 157, 0.22);
+}
+
+.bn-drop-thumb {
+  position: relative;
+  display: block;
+  width: 92px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
+    #111712;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.bn-drop-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 8, 7, 0.04), rgba(6, 8, 7, 0.24));
+  pointer-events: none;
+}
+
+.bn-drop-thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.bn-drop-copy {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.bn-drop-title {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.bn-drop-meta {
+  color: rgba(215, 220, 208, 0.68);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.bn-home.bn-subscribe {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.bn-home {
+  min-height: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: rgba(240, 243, 236, 0.78);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.bn-home:hover { color: #ffffff; }
+
+.bn-subscribe {
+  min-height: auto;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #00FF9D, #00FF9D);
+  color: #001b00;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 22px rgba(0, 255, 157, 0.24);
+  transition: transform 0.18s ease;
+}
+
+.bn-subscribe:hover {
+  transform: translateY(-1px);
+  color: #001b00;
+}
+
+body[data-bn-current^="newsletter"] {
+  position: relative;
+  background: #0a0e02 !important;
+  color: #ffffff;
+}
+
+body[data-bn-current^="newsletter"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 80%, rgba(255, 0, 207, 0.08), transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(0, 211, 255, 0.08), transparent 50%),
+    linear-gradient(180deg, #0c1200 0%, #050700 100%);
+}
+
+body[data-bn-current^="newsletter"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 16% 18%, rgba(77, 64, 254, 0.22), transparent 24%),
+    radial-gradient(circle at 84% 34%, rgba(255, 0, 207, 0.14), transparent 22%),
+    radial-gradient(circle at 54% 86%, rgba(0, 211, 255, 0.12), transparent 20%);
+  filter: blur(22px);
+  opacity: 0.9;
+}
+
+.bn-news-shell {
+  position: relative;
+  z-index: 1;
+  padding: 26px 20px 56px;
+}
+
+.bn-news-panel {
+  max-width: 600px;
+  margin: 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid #243017;
+  background: #000000;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
+}
+
+@media (max-width: 980px) {
+  .bn-header-inner {
+    padding: 16px 22px;
+  }
+
+  .bn-brand {
+    gap: 10px;
+  }
+
+  .bn-subscribe {
+    min-height: 54px;
+    padding: 0 20px;
+  }
+
+  .bn-news-shell {
+    padding: 22px 16px 48px;
+  }
+}
+
+@media (max-width: 760px) {
+  .bn-header-inner {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .bn-brand-sub {
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .bn-nav {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .bn-menu {
+    flex: 1 1 calc(50% - 10px);
+    min-width: 0;
+  }
+
+  .bn-trigger.bn-home.bn-subscribe {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bn-dropdown {
+    left: 0;
+    right: auto;
+    width: 100%;
+  }
+
+  .bn-drop-link {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .bn-drop-thumb {
+    width: 80px;
+  }
+
+  .bn-home.bn-subscribe {
+    flex: 1 1 calc(50% - 10px);
+    min-width: 0;
+    width: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .bn-header-inner {
+    padding: 14px 16px;
+  }
+
+  .bn-brand {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .bn-brand-logo {
+    height: 20px;
+  }
+
+  .bn-brand-divider {
+    font-size: 18px;
+  }
+
+  .bn-brand-sub {
+    font-size: 10px;
+  }
+
+  .bn-brand-divider {
+    display: none;
+  }
+
+  .bn-brand-sub {
+    width: 100%;
+    font-size: 0.76rem;
+    letter-spacing: 0.18em;
+  }
+
+  .bn-drop-thumb {
+    width: 80px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .bn-news-shell {
+    padding: 18px 12px 40px;
+  }
+
+  .bn-news-panel {
+    border-radius: 18px;
+  }
+}
+
+/* ============================================================
+   PERSISTENT FOOTER
+   Single shared footer used across blog.sogni.ai and all blog
+   + newsletter sub-pages. Mirrors the Sogni.ai footer style.
+   ============================================================ */
+.bn-footer {
+  background: #000;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: "Inter", system-ui, sans-serif;
+  padding: 56px 24px 48px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bn-footer-inner {
+  max-width: 1760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.bn-footer-top {
+  text-align: center;
+  font-size: 15px;
+  color: rgba(231, 235, 224, 0.72);
+}
+
+.bn-footer-top a {
+  color: rgba(231, 235, 224, 0.72);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+
+.bn-footer-top a:hover { color: #fff; }
+
+.bn-footer-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.bn-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  color: #f6f6f6;
+  text-decoration: none;
+  transition: opacity 0.18s ease;
+}
+
+.bn-footer-brand:hover { opacity: 0.82; }
+
+.bn-footer-brand-logo {
+  height: 56px;
+  width: auto;
+  display: block;
+  color: #ffffff;
+}
+
+.bn-footer-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.bn-footer-social {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.72);
+  background: transparent;
+  text-decoration: none;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.bn-footer-social:hover {
+  color: #000;
+  background: #fff;
+  border-color: #fff;
+  transform: translateY(-1px);
+}
+
+.bn-footer-social svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  fill: currentColor;
+}
+
+@media (max-width: 760px) {
+  .bn-footer {
+    padding: 40px 18px 36px;
+  }
+
+  .bn-footer-inner {
+    gap: 32px;
+  }
+
+  .bn-footer-main {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+  }
+
+  .bn-footer-brand-logo {
+    height: 44px;
+  }
+
+  .bn-footer-socials {
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .bn-footer-social {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+</style>
+<script defer>
+(() => {
+  const previewMap = {
+    "blog-krea-2-identity-edit": {
+      src: "https://blog.sogni.ai/assets/thumb-krea-2-identity-edit.jpg?v=krea20260722",
+      alt: "Krea 2 Identity Edit LoRA v1.2 tutorial preview",
+    },
+    "blog-unlimited-compute-model": {
+      src: "https://blog.sogni.ai/assets/thumb-unlimited-compute-model.jpg?v=unl20260716b",
+      alt: "Why Unlimited AI Needs a Different Compute Model article preview",
+    },
+    "blog-ugc-without-creators": {
+      src: "https://blog.sogni.ai/assets/thumb-ugc-without-creators.jpg?v=ugc20260625",
+      alt: "UGC Without the Creators article preview",
+    },
+    "blog-storyboards-to-ad": {
+      src: "https://blog.sogni.ai/assets/thumb-storyboards-to-ad.png?v=thumbs2026",
+      alt: "Product photo to video ad article preview",
+    },
+    "blog-storyboards-that-move": {
+      src: "https://blog.sogni.ai/assets/thumb-storyboards.png?v=thumbs2026",
+      alt: "Storyboards that move article preview",
+    },
+    "blog-personas": {
+      src: "https://blog.sogni.ai/assets/thumb-personas.png?v=thumbs2026",
+      alt: "Meet your Personas article preview",
+    },
+    "blog-architectural-renders": {
+      src: "https://blog.sogni.ai/assets/thumb-architectural.png?v=thumbs2026",
+      alt: "Architectural renders article preview",
+    },
+    "blog-creative-assistant": {
+      src: "https://blog.sogni.ai/assets/thumb-creative-assistant.png?v=thumbs2026",
+      alt: "Creative Assistant article preview",
+    },
+    "blog-starting-ending-frames": {
+      src: "https://blog.sogni.ai/assets/thumb-frames.png?v=thumbs2026",
+      alt: "Starting and Ending Frames article preview",
+    },
+    "newsletter-20": {
+      src: "https://news.sogni.ai/sogni-sync/assets/20/seedance-on-sogni.jpg?v=20260504b",
+      alt: "Newsletter volume 20 preview",
+    },
+    "newsletter-19": {
+      src: "https://news.sogni.ai/sogni-sync/assets/19/sogni-time.jpg",
+      alt: "Newsletter volume 19 preview",
+    },
+    "newsletter-18": {
+      src: "https://news.sogni.ai/sogni-sync/assets/18/sogni_tzapac_overeasy_kontext.jpg",
+      alt: "Newsletter volume 18 preview",
+    },
+  };
+
+  document.querySelectorAll(".bn-drop-link[data-bn-page]").forEach((link) => {
+    const page = link.dataset.bnPage;
+    const preview = page ? previewMap[page] : null;
+    if (!preview) {
+      return;
+    }
+
+    let copy = link.querySelector(".bn-drop-copy");
+    if (!copy) {
+      copy = document.createElement("span");
+      copy.className = "bn-drop-copy";
+      Array.from(link.children)
+        .filter((child) =>
+          child.classList?.contains("bn-drop-title") ||
+          child.classList?.contains("bn-drop-meta"))
+        .forEach((child) => copy.appendChild(child));
+      link.appendChild(copy);
+    }
+
+    if (!link.querySelector(".bn-drop-thumb")) {
+      const thumb = document.createElement("span");
+      thumb.className = "bn-drop-thumb";
+
+      const img = document.createElement("img");
+      img.src = preview.src;
+      img.alt = preview.alt;
+      img.loading = "lazy";
+
+      thumb.appendChild(img);
+      link.prepend(thumb);
+    }
+  });
+
+  const menus = Array.from(document.querySelectorAll("[data-bn-menu]"));
+  if (!menus.length) {
+    return;
+  }
+
+  const closeMenus = (except = null) => {
+    menus.forEach((menu) => {
+      if (menu === except) {
+        return;
+      }
+      menu.classList.remove("is-open");
+      const trigger = menu.querySelector(".bn-trigger");
+      if (trigger) {
+        trigger.setAttribute("aria-expanded", "false");
+      }
+    });
+  };
+
+  menus.forEach((menu) => {
+    const trigger = menu.querySelector(".bn-trigger");
+    if (!trigger) {
+      return;
+    }
+
+    trigger.addEventListener("click", () => {
+      const opening = !menu.classList.contains("is-open");
+      closeMenus(opening ? menu : null);
+      menu.classList.toggle("is-open", opening);
+      trigger.setAttribute("aria-expanded", opening ? "true" : "false");
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!menus.some((menu) => menu.contains(event.target))) {
+      closeMenus();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeMenus();
+    }
+  });
+
+  const current = document.body?.dataset?.bnCurrent;
+  if (current) {
+    document.querySelectorAll(".bn-drop-link[data-bn-page]").forEach((link) => {
+      if (link.dataset.bnPage === current) {
+        link.classList.add("is-active");
+        link.setAttribute("aria-current", "page");
+      }
+    });
+  }
+})();
+
+</script>
+<script defer>
+(() => {
+  const SOGNI_WORDMARK_SVG = '<svg class="bn-footer-brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 387 160" aria-hidden="true"><path fill="currentColor" d="M17.2,106.99c5.33,2.29,11.3,3.41,17.95,3.41,7.03,0,13.11-1.33,18.23-3.98,5.23-2.75,9.17-6.34,11.82-10.81,2.76-4.44,4.12-9.19,4.12-14.2,0-6.24-1.47-11.22-4.43-14.92-2.86-3.8-6.36-6.57-10.53-8.37-4.09-1.8-9.4-3.59-15.96-5.39-4.94-1.34-8.83-2.57-11.69-3.7-2.86-1.13-5.23-2.64-7.13-4.54-1.8-1.98-2.7-4.49-2.7-7.52,0-4.44,1.47-7.86,4.4-10.22,2.94-2.36,6.75-3.54,11.41-3.54,5.12,0,9.27,1.28,12.39,3.83,3.14,2.57,4.84,5.62,5.12,9.24h17.95c-.67-8.34-4.09-14.87-10.25-19.62-6.08-4.83-13.9-7.24-23.51-7.24-6.75,0-12.67,1.13-17.82,3.41-5.12,2.29-9.11,5.55-11.97,9.81C1.73,26.91.31,31.89.31,37.56c0,6.16,1.42,11.09,4.27,14.76,2.86,3.7,6.28,6.44,10.25,8.24,4.09,1.69,9.35,3.42,15.81,5.11,5.12,1.34,9.11,2.57,11.97,3.7,2.94,1.13,5.36,2.75,7.26,4.83,1.98,2.08,2.99,4.78,2.99,8.09,0,4.26-1.57,7.75-4.71,10.5-3.14,2.64-7.49,3.98-13.11,3.98s-9.63-1.36-12.67-4.11c-2.94-2.75-4.61-6.24-5-10.5H0c0,5.67,1.52,10.66,4.56,14.92,3.04,4.26,7.21,7.57,12.54,9.94l.1-.03ZM102.48,105.71c5.97,3.31,12.67,4.98,20.08,4.98s14.34-1.67,20.52-4.98c6.28-3.42,11.2-8.19,14.83-14.35,3.6-6.16,5.41-13.22,5.41-21.16s-1.75-15.02-5.28-21.16c-3.53-6.14-8.32-10.89-14.39-14.2-6.08-3.31-12.87-4.98-20.37-4.98s-14.29,1.67-20.37,4.98c-6.08,3.31-10.87,8.06-14.39,14.2-3.53,6.16-5.28,13.22-5.28,21.16s1.7,15.15,5.12,21.31c3.42,6.06,8.11,10.81,14.11,14.2ZM134.25,93.64c-3.61,1.98-7.49,2.98-11.69,2.98-6.54,0-12.03-2.29-16.38-6.83-4.27-4.65-6.41-11.17-6.41-19.62,0-5.67,1.06-10.48,3.14-14.35,2.08-3.98,4.89-6.96,8.39-8.96,3.61-1.98,7.49-2.98,11.69-2.98s8.08,1,11.69,2.98c3.6,1.98,6.51,4.98,8.7,8.96,2.19,3.88,3.27,8.68,3.27,14.35s-1.13,10.5-3.42,14.48c-2.29,3.98-5.28,6.96-8.99,8.96v.03ZM227.1,33.53c-4.66-2.46-10.02-3.7-16.09-3.7-6.85,0-13.11,1.69-18.8,5.11-5.61,3.31-10.07,8.01-13.39,14.07-3.22,6.06-4.84,13.02-4.84,20.88s1.62,14.92,4.84,21.16c3.32,6.16,7.78,10.99,13.39,14.48,5.69,3.42,11.97,5.11,18.8,5.11,5.97,0,11.3-1.23,15.96-3.7,4.74-2.57,8.5-5.67,11.25-9.37v13.07c0,7.57-2.03,13.35-6.13,17.33-3.99,3.98-9.27,5.96-15.81,5.96-5.61,0-10.45-1.28-14.52-3.83-3.99-2.46-6.59-5.72-7.83-9.81h-16.09c.95,8.53,4.94,15.25,11.97,20.18,7.03,5.03,15.86,7.52,26.5,7.52,7.98,0,14.81-1.62,20.52-4.83,5.79-3.21,10.22-7.68,13.26-13.35,3.04-5.6,4.56-11.99,4.56-19.18V31.07h-16.38v11.37c-2.65-3.59-6.36-6.57-11.12-8.96l-.05.05ZM234.8,56.13c2.29,3.98,3.42,8.68,3.42,14.07s-1.13,10.14-3.42,14.2c-2.19,3.98-5.07,7.01-8.7,9.09-3.61,2.08-7.49,3.13-11.69,3.13s-7.98-1.05-11.69-3.13c-3.6-2.18-6.57-5.32-8.83-9.37-2.19-4.08-3.27-8.81-3.27-14.2s1.08-10.04,3.27-13.92c2.29-3.98,5.23-6.96,8.83-8.96,3.6-2.08,7.49-3.13,11.69-3.13s8.08,1.05,11.69,3.13c3.6,2.08,6.51,5.11,8.7,9.09ZM332.08,33.69c-4.84-2.57-10.35-3.83-16.53-3.83-4.66,0-9.06.9-13.26,2.7-4.09,1.8-7.47,4.31-10.12,7.52v-8.96h-16.25v78.29h16.25v-43.75c0-7.01,1.75-12.35,5.28-16.05,3.61-3.8,8.45-5.67,14.52-5.67s10.87,1.9,14.39,5.67c3.5,3.7,5.28,9.04,5.28,16.05v43.75h16.09v-46.17c0-7.11-1.37-13.17-4.12-18.18-2.76-5.03-6.59-8.81-11.54-11.37ZM369.34,17.77c1.98,1.98,4.45,2.98,7.42,2.98s5.28-1,7.26-2.98c1.98-1.98,2.99-4.44,2.99-7.39s-1-5.39-2.99-7.39c-1.98-1.98-4.43-2.98-7.26-2.98s-5.41,1-7.42,2.98c-1.98,1.98-2.99,4.44-2.99,7.39s1,5.39,2.99,7.39ZM384.71,109.41V31.12h-16.25v78.29h16.25Z"/></svg>';
+
+  const SOCIALS = [
+    {
+      label: "Discord",
+      href: "https://discord.com/invite/2JjzA2zrrc",
+      svg: '<svg viewBox="0 0 253 192" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M89,0c.67,0,1.33,0,2,0,2.21,4.59,4.41,9.17,6.13,12.73h58.65c1.74-3.57,3.98-8.15,6.22-12.73.67,0,1.33,0,2,0.57.29,1.11.74,1.71.84,15.76,2.73,30.84,7.64,45.41,14.15,1.58.7,3.25,1.85,4.18,3.26,19.16,28.94,32.05,60.27,35.79,95.01.85,7.89,1.29,15.83,1.92,23.74v2c-.34,5.61-.44,11.25-1.13,16.82-.25,2.02-1.43,4.58-3.01,5.66-7.4,5.03-14.77,10.29-22.76,14.23-12.1,5.97-24.71,10.92-37.1,16.3h-1c-4.62-7.16-9.24-14.31-13.85-21.47,7.79-3.82,14.43-7.08,21.26-10.43-2.83-3.92-5.28-4.68-9.33-2.98-39.7,16.7-79.52,16.71-119.21-.02-4.06-1.71-6.48-.85-9.37,2.98,7.01,3.43,13.78,6.74,21.37,10.46-4.72,7.31-9.3,14.39-13.87,21.46h-1c-.69-.37-1.34-.86-2.07-1.1-20.46-6.71-39.43-16.35-57.06-28.7-2.75-1.93-3.93-4.01-3.95-7.36C.88,149.22.33,143.61,0,138c0-.33,0-.67,0-1.36-6.28.5-12.59,1.13-18.84,3.35-33.26,14.31-63.88,31.51-92.5,4.2-6.98,9.24-11.74,16.99-13.97C62.79,7.9,75.88,3.91,89,0ZM61.78,105.51c0,15.12,11.93,27.1,25.24,25.37,11.04-1.43,19.71-11.84,20.29-24.38.57-12.15-7.11-23.24-17.85-25.79-14.5-3.43-27.7,8.39-27.69,24.8ZM191.37,108.69c-.38-11.83-3.2-19.29-10.38-24.43-6.92-4.96-14.57-5.83-22.14-1.75-9.01,4.86-13.09,12.94-13.18,23.03-.1,10.97,6.61,21.05,15.94,24.24,8.78,3,18.34.43,23.85-7.69,3.23-4.77,4.76-10.68,5.92-13.4Z"/></svg>',
+    },
+    {
+      label: "Telegram",
+      href: "https://t.me/sogniai",
+      svg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M21.94,2.44c-.74-.52-1.68-.6-2.51-.21L1.94,11.45c-1.31.69-1.24,2.58.12,3.19.29.13.54.23.74.28l2.14.54c.74.19,1.53.05,2.17-.38l9.09-6.98c.21-.16.5-.13.67.06.18.19.18.48,0.68l-6.54,7.17c-.29.29-.43.68-.38,1.07.04.39.26.73.59.94l.04.02,7.94,3.78c1.22.58,2.64-.22,2.79-1.56l1.69-15.53c.16-.91-.23-1.76-.97-2.28Z"/></svg>',
+    },
+    {
+      label: "YouTube",
+      href: "https://www.youtube.com/@SogniAI?sub_confirmation=1",
+      svg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+    },
+    {
+      label: "Reddit",
+      href: "https://www.reddit.com/r/Sogni_Protocol/",
+      svg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M12 0C5.373 0 0 5.373 0 12c0 6.627 5.373 12 12 12s12-5.373 12-12c0-6.627-5.373-12-12-12zm6.193 13.9a1.6 1.6 0 0 1-1.6 1.6c-.027 0-.054 0-.08-.003-.16 1.95-2.78 3.5-6.013 3.5-3.235 0-5.855-1.55-6.014-3.5a1.6 1.6 0 1 1 0-3.2c.43 0 .82.17 1.107.448 1.034-.74 2.45-1.205 4.027-1.273l.762-3.59a.4.4 0 0 1 .48-.307l2.487.527a1.119 1.119 0 1 1-.21.96l-2.247-.477-.687 3.22c1.553.078 2.953.547 3.97 1.287a1.6 1.6 0 0 1 2.71 1.16zM8 14.4a.96.96 0 1 1 0-1.92.96.96 0 0 1 0 1.92zm7.04-1.92a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92zm-.07 3.65a.4.4 0 0 1 .57.567 4.27 4.27 0 0 1-3.04 1.255 4.27 4.27 0 0 1-3.04-1.256.4.4 0 1 1 .567-.566 3.47 3.47 0 0 0 2.473 1.022 3.47 3.47 0 0 0 2.47-1.022z"/></svg>',
+    },
+    {
+      label: "Instagram",
+      href: "https://www.instagram.com/sogni.ai/",
+      svg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>',
+    },
+    {
+      label: "X (Twitter)",
+      href: "https://x.com/sogni_protocol",
+      svg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+    },
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/company/sogni-ai/",
+      svg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.063 2.063 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>',
+    },
+    {
+      label: "GitHub",
+      href: "https://github.com/Sogni-AI",
+      svg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
+    },
+    {
+      label: "Medium",
+      href: "https://medium.com/sogni",
+      svg: '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z"/></svg>',
+    },
+  ];
+
+  function build() {
+    const socialsHTML = SOCIALS.map(
+      (s) =>
+        `<a class="bn-footer-social" href="${s.href}" target="_blank" rel="noopener" aria-label="${s.label}">${s.svg}</a>`
+    ).join("");
+
+    const footer = document.createElement("footer");
+    footer.className = "bn-footer";
+    footer.setAttribute("role", "contentinfo");
+    footer.innerHTML = `
+      <div class="bn-footer-inner">
+        <div class="bn-footer-top">
+          We care about your data in our <a href="https://www.sogni.ai/privacy-policy" target="_blank" rel="noopener">privacy policy</a>.
+        </div>
+        <div class="bn-footer-main">
+          <a class="bn-footer-brand" href="https://www.sogni.ai/" target="_blank" rel="noopener" aria-label="Sogni">
+            ${SOGNI_WORDMARK_SVG}
+          </a>
+          <div class="bn-footer-socials">
+            ${socialsHTML}
+          </div>
+        </div>
+      </div>
+    `;
+    return footer;
+  }
+
+  function init() {
+    // Hide any existing legacy footers so we don't double up.
+    document
+      .querySelectorAll("footer.site-footer, footer:not(.bn-footer)")
+      .forEach((el) => {
+        el.style.display = "none";
+      });
+
+    // Avoid double-inject if script runs twice.
+    if (document.querySelector("footer.bn-footer")) return;
+
+    document.body.appendChild(build());
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+
+<style>
+  /* ===== UGC-style step-card layout (ported from ugc-without-creators) ===== */
+  :root{ --stepw:1180px; }
+  .band{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  .col{max-width:var(--colw);margin:0 auto;padding:0 22px}
+  .stepwrap{max-width:var(--stepw);margin:0 auto;padding:0 22px}
+  .center{text-align:center}
+  section{padding:30px 0}
+  section.first{padding-top:40px}
+  .topsec{border-bottom:1px solid var(--line);padding-bottom:46px}
+
+  .banner{margin-top:8px}
+  .banner img{width:100%;border-radius:var(--radius);border:1px solid var(--line)}
+  /* video hero banner with headline overlay (previous-blog style) */
+  /* height capped so the whole banner + headline shows on load; video is cropped top/bottom via cover */
+  .hero-banner{position:relative;margin-top:8px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#050704 center 42%/cover no-repeat;height:clamp(300px,54vh,540px)}
+  .hero-banner video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+  @media(max-width:560px){.hero-banner{height:clamp(260px,52vh,420px)}}
+  .hero-banner .hero-scrim{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(4,6,3,.20) 0%,rgba(4,6,3,.10) 42%,rgba(4,6,3,.72) 100%)}
+  .hero-banner .hero-cap{position:absolute;left:0;right:0;bottom:0;padding:clamp(22px,5vw,56px);pointer-events:none}
+  .hero-banner .hero-eyebrow{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:12px;text-shadow:0 2px 12px rgba(2,4,2,.9)}
+  .hero-banner .hero-h{font-size:clamp(28px,5.4vw,60px);line-height:1.04;letter-spacing:-.02em;margin:0;color:#fff;font-weight:800;
+    text-shadow:0 2px 10px rgba(2,4,2,.75),0 6px 40px rgba(2,4,2,.6)}
+  .hero-banner .hero-h b{color:var(--accent);font-weight:800}
+  @media(max-width:560px){.hero-banner .hero-cap{padding:18px}}
+
+  .idea-emphasis{font-size:16px;line-height:1.65;color:var(--ink);font-weight:700}
+  .inline-cta{display:inline-flex;align-items:center;gap:5px;background:var(--accent);color:var(--on-accent);font-weight:700;padding:2px 11px;border-radius:999px;font-size:.86em;line-height:1.35;white-space:nowrap;text-decoration:none}
+  .inline-cta:hover{text-decoration:none;filter:brightness(1.07)}
+
+  /* result showcase grid */
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:6px}
+  .result-grid figure{margin:0}
+  .result-grid img{width:100%;border-radius:14px;border:1px solid var(--line);background:#000;aspect-ratio:1/1;object-fit:cover}
+  .result-grid figcaption{text-align:center;color:var(--muted);font-size:12.5px;margin-top:8px;font-style:italic}
+  /* 16:9 workflow graphic, shown large */
+  .result-single{margin:6px auto 0;max-width:900px}
+  .result-single img{width:100%;border-radius:14px;border:1px solid var(--line);background:#0a0d0a;aspect-ratio:16/9;object-fit:contain}
+  .result-single figcaption{color:var(--muted);font-size:13px;font-style:italic}
+  @media(max-width:720px){.result-grid{grid-template-columns:1fr}}
+
+  /* hero: idea text + steps panel side by side */
+  .hero{display:grid;grid-template-columns:1.05fr 0.95fr;gap:42px;align-items:start}
+  .toc-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px 26px 28px}
+  .toc-panel .toc-h{font-size:17px;line-height:1.3;margin:.1em 0 0;letter-spacing:-.01em}
+  .steps-toc{display:flex;flex-direction:column;gap:8px;margin:14px 0 0;text-align:left}
+  .steps-toc a{display:flex;align-items:center;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--ink);font-size:13.5px;font-weight:600;transition:border-color .15s}
+  .steps-toc a:hover{border-color:var(--accent);text-decoration:none}
+  .steps-toc .num{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+  @media(max-width:860px){.hero{grid-template-columns:1fr;gap:26px}}
+
+  /* STEP CARDS: text left, image right, framed */
+  .step-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:36px;padding:30px;align-items:start;margin-top:0}
+  .step-card .body{order:1}
+  .step-card .media{order:2}
+  .step-card .media figure{margin:0 0 18px}
+  .step-card .media figure:last-child{margin-bottom:0}
+  .step-card .media img{display:block;width:100%;max-width:100%;margin:0 auto;border-radius:12px;border:1px solid var(--line);aspect-ratio:1/1;object-fit:contain;background:#0a0d0a}
+  .step-card .media figcaption{text-align:center;color:var(--muted);font-size:13px;margin-top:9px;font-style:italic}
+  .step-card .body p:last-child{margin-bottom:0}
+  .step-card .body ul{color:var(--soft);padding-left:1.2em;margin:0 0 1em}
+  .step-card .body li{margin:0 0 .55em}
+  .step-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .step-eyebrow .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .step-eyebrow .k{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .step-card h2{margin:.1em 0 .5em}
+  .step-card .prompt{margin:16px 0 0}
+  @media(max-width:820px){
+    .step-card{grid-template-columns:1fr;gap:18px;padding:20px}
+    .step-card .body{order:1}.step-card .media{order:2}
+  }
+  .step-sep{height:22px}
+
+  /* copy button on prompt boxes */
+  .prompt{position:relative}
+  .prompt .pcopy{position:absolute;top:7px;right:7px;background:var(--panel);border:1px solid var(--line);color:var(--soft);
+    font-family:inherit;font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:6px;cursor:pointer;line-height:1.4;transition:.15s;z-index:2}
+  .prompt .pcopy:hover{color:var(--ink);border-color:var(--accent)}
+  .prompt .pcopy.done{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+  .prompt b{padding-right:64px}
+
+  /* prompting section grid of patterns */
+  .ex-grid{display:grid;grid-template-columns:1fr;gap:26px;max-width:980px;margin:0 auto}
+  .ex-card{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .ex-card .ex-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .ex-card .ex-head h3{margin:0;font-size:20px}
+  .ex-card .ex-prompt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--accent)}
+  .ex-card > img{width:100%;display:block;border:0;border-radius:0;aspect-ratio:16/9;object-fit:contain;background:#000}
+  .ex-card figcaption{color:var(--soft);font-size:14px;padding:16px 20px 18px;font-style:normal}
+  .pat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media(max-width:640px){.pat-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-bn-current="blog-krea-2-identity-edit">
+
+<!-- STAR DUST (decorative side accents) -->
+<div class="stars stars-left" aria-hidden="true"></div>
+<div class="stars stars-right" aria-hidden="true"></div>
+
+<!-- HEADER -->
+<div class="bn-header">
+  <div class="bn-header-inner">
+    <a class="bn-brand" href="https://blog.sogni.ai/">
+      <svg class="bn-brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 387 160" aria-hidden="true"><path fill="currentColor" d="M17.2,106.99c5.33,2.29,11.3,3.41,17.95,3.41,7.03,0,13.11-1.33,18.23-3.98,5.23-2.75,9.17-6.34,11.82-10.81,2.76-4.44,4.12-9.19,4.12-14.2,0-6.24-1.47-11.22-4.43-14.92-2.86-3.8-6.36-6.57-10.53-8.37-4.09-1.8-9.4-3.59-15.96-5.39-4.94-1.34-8.83-2.57-11.69-3.7-2.86-1.13-5.23-2.64-7.13-4.54-1.8-1.98-2.7-4.49-2.7-7.52,0-4.44,1.47-7.86,4.4-10.22,2.94-2.36,6.75-3.54,11.41-3.54,5.12,0,9.27,1.28,12.39,3.83,3.14,2.57,4.84,5.62,5.12,9.24h17.95c-.67-8.34-4.09-14.87-10.25-19.62-6.08-4.83-13.9-7.24-23.51-7.24-6.75,0-12.67,1.13-17.82,3.41-5.12,2.29-9.11,5.55-11.97,9.81C1.73,26.91.31,31.89.31,37.56c0,6.16,1.42,11.09,4.27,14.76,2.86,3.7,6.28,6.44,10.25,8.24,4.09,1.69,9.35,3.42,15.81,5.11,5.12,1.34,9.11,2.57,11.97,3.7,2.94,1.13,5.36,2.75,7.26,4.83,1.98,2.08,2.99,4.78,2.99,8.09,0,4.26-1.57,7.75-4.71,10.5-3.14,2.64-7.49,3.98-13.11,3.98s-9.63-1.36-12.67-4.11c-2.94-2.75-4.61-6.24-5-10.5H0c0,5.67,1.52,10.66,4.56,14.92,3.04,4.26,7.21,7.57,12.54,9.94l.1-.03ZM102.48,105.71c5.97,3.31,12.67,4.98,20.08,4.98s14.34-1.67,20.52-4.98c6.28-3.42,11.2-8.19,14.83-14.35,3.6-6.16,5.41-13.22,5.41-21.16s-1.75-15.02-5.28-21.16c-3.53-6.14-8.32-10.89-14.39-14.2-6.08-3.31-12.87-4.98-20.37-4.98s-14.29,1.67-20.37,4.98c-6.08,3.31-10.87,8.06-14.39,14.2-3.53,6.16-5.28,13.22-5.28,21.16s1.7,15.15,5.12,21.31c3.42,6.06,8.11,10.81,14.11,14.2ZM134.25,93.64c-3.61,1.98-7.49,2.98-11.69,2.98-6.54,0-12.03-2.29-16.38-6.83-4.27-4.65-6.41-11.17-6.41-19.62,0-5.67,1.06-10.48,3.14-14.35,2.08-3.98,4.89-6.96,8.39-8.96,3.61-1.98,7.49-2.98,11.69-2.98s8.08,1,11.69,2.98c3.6,1.98,6.51,4.98,8.7,8.96,2.19,3.88,3.27,8.68,3.27,14.35s-1.13,10.5-3.42,14.48c-2.29,3.98-5.28,6.96-8.99,8.96v.03ZM227.1,33.53c-4.66-2.46-10.02-3.7-16.09-3.7-6.85,0-13.11,1.69-18.8,5.11-5.61,3.31-10.07,8.01-13.39,14.07-3.22,6.06-4.84,13.02-4.84,20.88s1.62,14.92,4.84,21.16c3.32,6.16,7.78,10.99,13.39,14.48,5.69,3.42,11.97,5.11,18.8,5.11,5.97,0,11.3-1.23,15.96-3.7,4.74-2.57,8.5-5.67,11.25-9.37v13.07c0,7.57-2.03,13.35-6.13,17.33-3.99,3.98-9.27,5.96-15.81,5.96-5.61,0-10.45-1.28-14.52-3.83-3.99-2.46-6.59-5.72-7.83-9.81h-16.09c.95,8.53,4.94,15.25,11.97,20.18,7.03,5.03,15.86,7.52,26.5,7.52,7.98,0,14.81-1.62,20.52-4.83,5.79-3.21,10.22-7.68,13.26-13.35,3.04-5.6,4.56-11.99,4.56-19.18V31.07h-16.38v11.37c-2.65-3.59-6.36-6.57-11.12-8.96l-.05.05ZM234.8,56.13c2.29,3.98,3.42,8.68,3.42,14.07s-1.13,10.14-3.42,14.2c-2.19,3.98-5.07,7.01-8.7,9.09-3.61,2.08-7.49,3.13-11.69,3.13s-7.98-1.05-11.69-3.13c-3.6-2.18-6.57-5.32-8.83-9.37-2.19-4.08-3.27-8.81-3.27-14.2s1.08-10.04,3.27-13.92c2.29-3.98,5.23-6.96,8.83-8.96,3.6-2.08,7.49-3.13,11.69-3.13s8.08,1.05,11.69,3.13c3.6,2.08,6.51,5.11,8.7,9.09ZM332.08,33.69c-4.84-2.57-10.35-3.83-16.53-3.83-4.66,0-9.06.9-13.26,2.7-4.09,1.8-7.47,4.31-10.12,7.52v-8.96h-16.25v78.29h16.25v-43.75c0-7.01,1.75-12.35,5.28-16.05,3.61-3.8,8.45-5.67,14.52-5.67s10.87,1.9,14.39,5.67c3.5,3.7,5.28,9.04,5.28,16.05v43.75h16.09v-46.17c0-7.11-1.37-13.17-4.12-18.18-2.76-5.03-6.59-8.81-11.54-11.37ZM369.34,17.77c1.98,1.98,4.45,2.98,7.42,2.98s5.28-1,7.26-2.98c1.98-1.98,2.99-4.44,2.99-7.39s-1-5.39-2.99-7.39c-1.98-1.98-4.43-2.98-7.26-2.98s-5.41,1-7.42,2.98c-1.98,1.98-2.99,4.44-2.99,7.39s1,5.39,2.99,7.39ZM384.71,109.41V31.12h-16.25v78.29h16.25Z"/></svg>
+      <span class="bn-brand-divider">/</span>
+      <span class="bn-brand-sub">Blogs &amp; Newsletters</span>
+    </a>
+    <nav class="bn-nav" aria-label="Blogs and newsletters">
+      <div class="bn-menu" data-bn-menu>
+        <button class="bn-trigger" type="button" aria-expanded="false">
+          <span>Blogs</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="6 9 12 15 18 9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        </button>
+        <div class="bn-dropdown">
+          <a class="bn-drop-link" data-bn-page="blog-krea-2-identity-edit" href="https://blog.sogni.ai/blogs/krea-2-identity-edit/">
+            <span class="bn-drop-title">Edit the Photo, Not the Person: Meet Krea 2 Identity Edit LoRA v1.2</span>
+            <span class="bn-drop-meta">Blog &middot; Tutorial</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-unlimited-compute-model" href="https://blog.sogni.ai/blogs/unlimited-compute-model/">
+            <span class="bn-drop-title">Why Unlimited AI Needs a Different Compute Model</span>
+            <span class="bn-drop-meta">Blog &middot; Essay</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-ugc-without-creators" href="https://blog.sogni.ai/blogs/ugc-without-creators/">
+            <span class="bn-drop-title">UGC Without the Creators</span>
+            <span class="bn-drop-meta">Blog &middot; UGC Ads</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-storyboards-to-ad" href="https://blog.sogni.ai/blogs/storyboards-to-ad/">
+            <span class="bn-drop-title">How to Turn a Product Photo into a Video Ad with AI</span>
+            <span class="bn-drop-meta">Blog &middot; Video Ads</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-storyboards-that-move" href="https://blog.sogni.ai/blogs/storyboards-that-move/">
+            <span class="bn-drop-title">Storyboards that move: from one prompt to a finished video</span>
+            <span class="bn-drop-meta">Blog &middot; Storyboards</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-personas" href="https://blog.sogni.ai/blogs/personas/">
+            <span class="bn-drop-title">Meet your Personas: your face in every render</span>
+            <span class="bn-drop-meta">Blog &middot; Personas</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-architectural-renders" href="https://blog.sogni.ai/blogs/architectural-renders/">
+            <span class="bn-drop-title">Why You No Longer Need to Outsource Your Architectural Renders</span>
+            <span class="bn-drop-meta">Blog &middot; Architecture</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-creative-assistant" href="https://blog.sogni.ai/blogs/creative-assistant/">
+            <span class="bn-drop-title">Meet the New Creative Assistant in Sogni Studio / Pro</span>
+            <span class="bn-drop-meta">Blog &middot; AI Workflows</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="blog-starting-ending-frames" href="https://blog.sogni.ai/blogs/starting-ending-frames/">
+            <span class="bn-drop-title">Starting &amp; Ending Frames</span>
+            <span class="bn-drop-meta">Blog &middot; Video &amp; Motion</span>
+          </a>
+        </div>
+      </div>
+      <div class="bn-menu" data-bn-menu>
+        <button class="bn-trigger" type="button" aria-expanded="false">
+          <span>Newsletters</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="6 9 12 15 18 9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        </button>
+        <div class="bn-dropdown">
+          <a class="bn-drop-link" data-bn-page="newsletter-20" href="https://blog.sogni.ai/newsletters/20/">
+            <span class="bn-drop-title">Creativity enters the agentic era</span>
+            <span class="bn-drop-meta">Newsletter &middot; Volume 20</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="newsletter-19" href="https://blog.sogni.ai/newsletters/19/">
+            <span class="bn-drop-title">Season 6 is live</span>
+            <span class="bn-drop-meta">Newsletter &middot; Volume 19</span>
+          </a>
+          <a class="bn-drop-link" data-bn-page="newsletter-18" href="https://blog.sogni.ai/newsletters/18/">
+            <span class="bn-drop-title">2025: The Year Sogni Came Alive</span>
+            <span class="bn-drop-meta">Newsletter &middot; Volume 18</span>
+          </a>
+        </div>
+      </div>
+      <a class="bn-home" href="https://blog.sogni.ai/">Back to main page</a>
+      <a class="bn-subscribe" href="https://www.sogni.ai/#wf-form-Marketing-Email-Signup" target="_blank" rel="noopener">Subscribe</a>
+    </nav>
+  </div>
+</div>
+
+<!-- VIDEO BANNER -->
+<div class="band">
+  <div class="hero-banner" style="background-image:url('assets/banner-poster.jpg')">
+    <video autoplay muted loop playsinline preload="auto" poster="assets/banner-poster.jpg">
+      <source src="assets/banner.mp4" type="video/mp4">
+    </video>
+    <div class="hero-scrim"></div>
+    <div class="hero-cap">
+      <span class="hero-eyebrow">Krea 2 Identity Edit LoRA v1.2</span>
+      <h2 class="hero-h">Edit the photo, <b>not the person.</b></h2>
+    </div>
+  </div>
+</div>
+
+<!-- MODEL PILLS -->
+<div class="pills">
+  <div class="pill"><b>Krea 2 Identity Edit LoRA v1.2</b><span>Instruction-based photo editing that preserves faces, outfits &amp; scenes.</span></div>
+  <div class="pill"><b>1-2 context images + one sentence</b><span>Outfit swaps, layering, pose transfer, try-on. No masks, no ComfyUI.</span></div>
+  <div class="pill"><b>Run it unlimited on Sogni</b><span>$20/mo fair-use, no credit counting on open hosted models.</span></div>
+</div>
+
+<!-- SEE THE RESULT -->
+<section class="first topsec">
+  <div class="col center">
+    <span class="eyebrow">See the result first</span>
+    <h2>Change the outfit. Change the pose. Keep the person.</h2>
+    <p>One photo in, one sentence of instruction, and only what you asked for changes. The face, the hair, the light, and the street all stay exactly where they were.</p>
+    <figure class="result-single">
+      <img src="assets/full-workflow-16x9.jpg" alt="The full Krea 2 Identity Edit workflow: one input photo, two context references, and three successive edited outputs, the same person in every frame.">
+      <figcaption class="center" style="margin-top:14px">The whole workflow at a glance: one input, two references, three plain-language edits, and the same person walks through all of them.</figcaption>
+    </figure>
+    <div class="cta-hero">
+      <span class="cta-eyebrow">Try it now</span>
+      <h3 class="cta-h">Edit the picture. Keep the identity.</h3>
+      <p class="cta-sub">Run Krea 2 Identity Edit LoRA v1.2 on the Supernet, per-edit from about 3 cents, or unlimited for $20/month with a 3-day trial.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://app.sogni.ai/create" target="_blank" rel="noopener">Start creating</a>
+        <a class="btn ghost" href="https://www.sogni.ai/unlimited" target="_blank" rel="noopener">Get Sogni Unlimited</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE IDEA + WHAT YOU'LL DO -->
+<section class="topsec">
+  <div class="band">
+    <div class="hero">
+      <div class="hero-text">
+        <span class="eyebrow">The idea</span>
+        <h1 class="title">Edit the photo, not the person.</h1>
+        <p class="lead">Most AI image editors have a bad habit: ask for a new outfit and you get a new person. <a href="https://www.sogni.ai/models/krea-2-identity-edit-lora-v1-2" target="_blank" rel="noopener">Krea 2 Identity Edit LoRA v1.2</a> is built around the opposite promise, it changes only what you asked for and leaves everything else untouched.</p>
+        <p class="idea-emphasis">You give it three things: a photo to edit, one or two reference images, and one plain sentence. The face, the styling, the lighting and the scene all survive; the garment, the layer or the pose is the only thing that moves.</p>
+        <p>Because every output is a clean input for the next edit, you can <strong>chain</strong> changes: swap an outfit, layer a coat back over it, then move the model into a pose taken from a flat drawing, and the same person walks through all of it. It all runs on the <a class="inline-cta" href="https://www.sogni.ai/supernet" target="_blank" rel="noopener">Sogni Supernet ↗</a> with no local GPU and no ComfyUI graph to wire up.</p>
+      </div>
+      <aside class="toc-panel">
+        <span class="eyebrow">What you'll do</span>
+        <h2 class="toc-h">From one photo to a full restyle.</h2>
+        <div class="steps-toc">
+          <a href="#s1"><span class="num">01</span> Start from your photo</a>
+          <a href="#s2"><span class="num">02</span> Swap the outfit from a product shot</a>
+          <a href="#s3"><span class="num">03</span> Layer clothing back on</a>
+          <a href="#s4"><span class="num">04</span> Transfer a pose from a drawing</a>
+          <a href="#s5"><span class="num">05</span> Write better prompts</a>
+          <a href="#s6"><span class="num">06</span> Try it on any photo</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 01 -->
+<section id="s1">
+  <div class="stepwrap">
+    <div class="step-card">
+      <div class="body">
+        <div class="step-eyebrow"><span class="num">1</span><span class="k">Setup</span></div>
+        <h2>Start from your photo</h2>
+        <p>Open <a href="https://www.sogni.ai/download" target="_blank" rel="noopener">Sogni Studio</a> or <a href="https://app.sogni.ai" target="_blank" rel="noopener">Sogni Web</a>, or run it through the <a href="https://www.sogni.ai/agent" target="_blank" rel="noopener">Sogni Creative Agent</a>, then pick <strong>Krea 2 Identity Edit LoRA v1.2</strong> from the model list. It wants three inputs:</p>
+        <ul>
+          <li><strong>Input:</strong> the photo you want to edit.</li>
+          <li><strong>Context:</strong> one or two images the edit draws from, such as a garment product shot, a pose sketch, a face or a prop.</li>
+          <li><strong>Instruction:</strong> one plain sentence describing the change.</li>
+        </ul>
+        <p>Three dials steer how literal the edit is. <strong>Grounding</strong> controls how strongly the original photo is preserved: raise it to protect the parts that should stay, lower it when the model is too timid to change anything. <strong>Reference Boost</strong> is the main likeness dial: raise it when the face or garment drifts. <strong>Reference B Boost</strong> weights the second image in multi-image edits: raise it when a pose sketch is being ignored. The starting values already work for almost everything below, so leave them alone until a render tells you otherwise.</p>
+        <div class="note"><b>No local GPU required.</b> Renders run on the decentralized Sogni Supernet. Edits from <span class="m">5.19 Spark (&asymp;$0.026)</span> each, or credit-free on <a href="https://www.sogni.ai/unlimited" target="_blank" rel="noopener">Sogni Unlimited</a>.</div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="assets/input-city-girl.jpg" alt="The input photo loaded in Sogni Studio, a woman in a silver dress and lime fur coat on a rainy crosswalk." loading="lazy">
+          <figcaption>The input: one street photo. Everything downstream starts here.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 02 -->
+<section id="s2">
+  <div class="stepwrap">
+    <div class="step-card">
+      <div class="body">
+        <div class="step-eyebrow"><span class="num">2</span><span class="k">Outfit swap</span></div>
+        <h2>Swap the outfit from a product shot</h2>
+        <p>Drop a plain e-commerce product shot, here a black zip bodysuit on a grey background, into the first <strong>Context</strong> slot, leave the dials at their defaults, and describe the end state you want:</p>
+        <div class="prompt"><b>Instruction</b>&ldquo;She wears the black bodysuit.&rdquo;</div>
+        <p style="margin-top:16px">Notice what it kept without being told: her face and expression, the double buns with star clips, the white boots, the framing, the neon puddle reflections. And notice what it understood about the garment, raglan seams, mock collar, front zipper, all transferred from a flat catalog photo and re-lit for a wet street at dusk. That is the &ldquo;identity&rdquo; in Identity Edit: it holds for the person <em>and</em> the product, which is what makes it usable for real try-on work.</p>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="assets/step-1-bodysuit.jpg" alt="Step 2, input photo plus bodysuit product shot produce the same woman wearing the black bodysuit." loading="lazy">
+          <figcaption>The bodysuit replaces the whole outfit; face, hair, boots and scene survive untouched.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 03 -->
+<section id="s3">
+  <div class="stepwrap">
+    <div class="step-card">
+      <div class="body">
+        <div class="step-eyebrow"><span class="num">3</span><span class="k">Layering</span></div>
+        <h2>Layer clothing back on</h2>
+        <p>Identity editing chains: every output is a clean starting point for the next edit. Take Step&nbsp;2&rsquo;s output as the new input, keep the bodysuit image in the context slot, and describe the layered look you want:</p>
+        <div class="prompt"><b>Instruction</b>&ldquo;She wears the black bodysuit under the lime fur coat.&rdquo;</div>
+        <p style="margin-top:16px">Two things worth noticing. The coat was gone from the input, yet the instruction alone brought it back, because the sentence names it unambiguously. And the layering is physically plausible: the coat sits open on the shoulders, the fur overlaps the bodysuit&rsquo;s edges, the lighting matches.</p>
+        <p>If you ever get a merged or repainted garment instead of true layering, name the order explicitly (&ldquo;under&rdquo;, &ldquo;over&rdquo;, &ldquo;open&rdquo;). The model follows spatial words closely.</p>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="assets/step-2-bodysuit-coat.jpg" alt="Step 3, the lime fur coat from the original photo layered back over the black bodysuit." loading="lazy">
+          <figcaption>The model remembers the coat from the original photo and drapes it back over the new outfit, fur texture and all.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 04 -->
+<section id="s4">
+  <div class="stepwrap">
+    <div class="step-card">
+      <div class="body">
+        <div class="step-eyebrow"><span class="num">4</span><span class="k">Pose transfer</span></div>
+        <h2>Transfer a pose from a drawing</h2>
+        <p>The context slots accept anything that <em>reads</em> as a pose: a stock illustration, a stick figure, an outline sketch, a quick doodle. It needn&rsquo;t match your subject&rsquo;s body, clothes or style, since the model extracts only the skeleton of the pose. Take Step&nbsp;3&rsquo;s output as the input and drop in a flat vector drawing of a warrior&nbsp;II yoga pose:</p>
+        <div class="prompt"><b>Instruction</b>&ldquo;Same pose as in the drawing.&rdquo;</div>
+        <p style="margin-top:16px">The whole figure re-poses, arms extended, legs in a lunge, head turned to profile, and the outfit built in steps 2-3 comes along: the coat sleeves follow the arms, the fur shifts with the shoulders, the boots plant on the asphalt. The camera, the intersection and her face survive one more round-trip. Three edits deep, and she is still recognisably the same person.</p>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="assets/step-3-pose.jpg" alt="Step 4, the woman assumes the warrior II pose from a flat illustration, outfit and scene unchanged." loading="lazy">
+          <figcaption>Warrior&nbsp;II on a wet crosswalk, the pose came from a flat drawing, everything else from the photo.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 05 -->
+<section id="s5">
+  <div class="stepwrap">
+    <div class="step-card">
+      <div class="body">
+        <div class="step-eyebrow"><span class="num">5</span><span class="k">Prompting</span></div>
+        <h2>Write better prompts</h2>
+        <p>This model is instruction-tuned, so it wants a stage direction, not a classic image prompt. Forget quality tags, style soup and negative prompts, the winning format is <strong>one short, declarative sentence describing the end state</strong>. The rules that consistently pay off:</p>
+        <ul>
+          <li><strong>Describe the result, not the operation.</strong> &ldquo;She wears the black bodysuit&rdquo; beats &ldquo;replace her dress with a bodysuit&rdquo;. State the world as you want it after the edit; the model works out what to change.</li>
+          <li><strong>Never write the word &ldquo;reference.&rdquo;</strong> You attach the extra image, but in the sentence you just <em>name the thing plainly</em>, &ldquo;the black bodysuit&rdquo;, &ldquo;the green knit scarf&rdquo;, &ldquo;the drawing&rdquo;. The model links your noun to the image you added; talking about &ldquo;the reference&rdquo; only confuses it.</li>
+          <li><strong>Name it the way you&rsquo;d point at it.</strong> Describe the object as a person looking at both pictures would: colour + item (&ldquo;the lime fur coat&rdquo;), or what the sketch is (&ldquo;the outline drawing&rdquo;, &ldquo;the tree pose&rdquo;).</li>
+          <li><strong>One change per prompt.</strong> Chain single edits instead of stacking three into one sentence, that&rsquo;s exactly what steps 2-4 do.</li>
+          <li><strong>Use spatial words</strong> for layering and placement: &ldquo;under the coat&rdquo;, &ldquo;over the shoulders&rdquo;, &ldquo;in her left hand&rdquo;.</li>
+          <li><strong>Don&rsquo;t re-describe what should stay.</strong> Preservation is the default, naming the hair or the street just invites the model to repaint them.</li>
+          <li><strong>Present tense, third person</strong>, &ldquo;She wears&hellip;&rdquo;, &ldquo;The woman now holds&hellip;&rdquo;, &ldquo;The head is now&hellip;&rdquo;, matches the training data and lifts the hit rate.</li>
+        </ul>
+        <p style="margin-top:2px">When a prompt is right but the render drifts, fix it with the dials rather than more words: raise <strong>Reference Boost</strong> when likeness slips, lower <strong>Grounding</strong> when the model is too timid to change anything, and raise <strong>Reference B Boost</strong> when the second image (usually the pose) is ignored.</p>
+      </div>
+      <div class="media">
+        <p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px">Copy-ready prompts, every one is a real edit from this article</p>
+        <div class="prompt"><b>Outfit swap</b>&ldquo;She wears the black bodysuit.&rdquo;</div>
+        <div class="prompt" style="margin-top:12px"><b>Layering</b>&ldquo;She wears the black bodysuit under the lime fur coat.&rdquo;</div>
+        <div class="prompt" style="margin-top:12px"><b>Pose transfer</b>&ldquo;Same pose as in the drawing.&rdquo;<br>&ldquo;The woman now holds the tree pose from the outline drawing.&rdquo;</div>
+        <div class="prompt" style="margin-top:12px"><b>Restaging</b>&ldquo;The same woman stands on a rainy city crosswalk at night, same outfit.&rdquo;</div>
+        <div class="prompt" style="margin-top:12px"><b>Expression</b>&ldquo;She now looks softly to the left, lips slightly parted.&rdquo;</div>
+        <div class="prompt" style="margin-top:12px"><b>Add an accessory</b>&ldquo;She now wears round black sunglasses.&rdquo;</div>
+        <div class="prompt" style="margin-top:12px"><b>Change the hair</b>&ldquo;Her hair is now short and platinum blonde.&rdquo;</div>
+        <div class="prompt" style="margin-top:12px"><b>Add a prop</b>&ldquo;She now holds a small bouquet of white flowers in her left hand.&rdquo;</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 06 -->
+<section id="s6" class="topsec">
+  <div class="stepwrap">
+    <div class="gallery-head" style="max-width:760px;margin:0 auto 30px;text-align:center">
+      <span class="eyebrow">Step 06 &middot; Any photo</span>
+      <h2>Try it on any photo</h2>
+      <p style="font-size:16px;margin:0">None of this is tied to one photo or one kind of subject. Bring any image, any person, any setting, and the same one-sentence edits apply. Here it is on a completely different shot.</p>
+    </div>
+    <div class="ex-grid">
+      <figure class="ex-card">
+        <div class="ex-head"><h3>Pose transfer from a sketch</h3></div>
+        <img src="assets/pose-transfer-16x9.jpg" alt="Context photo, outline drawing of a tree pose, and the resulting render, the same woman now holding the tree pose on the cobblestones." loading="lazy">
+        <figcaption>Suit, hat, lace gloves, cane, cobblestones, laundry lines, all preserved. Only the pose moved. The same setup also covers restaging, face and head swaps, inpainting, outpainting and virtual try-on; the full list is on the <a href="https://www.sogni.ai/models/krea-2-identity-edit-lora-v1-2" target="_blank" rel="noopener">model page</a>.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- MORE EXAMPLES -->
+<section id="more" class="topsec">
+  <div class="stepwrap">
+    <div class="gallery-head" style="max-width:760px;margin:0 auto 30px;text-align:center">
+      <span class="eyebrow">It's not just fashion</span>
+      <h2>The same trick works on anything</h2>
+      <p style="font-size:16px;margin:0">Identity editing isn't only for outfits and yoga poses. Because the model locks whatever it recognises as the &ldquo;subject,&rdquo; you can rotate a head, change an expression, or add a prop to a surreal composite, and everything else holds. A few more edits, each one sentence:</p>
+    </div>
+
+    <div class="ex-grid">
+
+      <figure class="ex-card">
+        <div class="ex-head"><h3>Change an expression</h3></div>
+        <img src="assets/example-queen.jpg" alt="An ice-queen portrait, the same woman, crown, silver gown and snowy backdrop unchanged, her neutral stare replaced by a soft closed-lip smile." loading="lazy">
+        <figcaption>An expression edit, not a re-render. The crown, the braided silver hair, the frost makeup, the winter light and every freckle stay locked; only the mouth and eyes soften into a warm, closed-lip smile. This is the kind of change retouchers dread doing by hand, done in one sentence.</figcaption>
+      </figure>
+
+      <figure class="ex-card">
+        <div class="ex-head"><h3>Swap a prop for a garment</h3></div>
+        <img src="assets/example-snake.jpg" alt="A red-background editorial portrait, the live green python coiled around the model is replaced by a chunky green knit scarf, and she sticks her tongue out." loading="lazy">
+        <figcaption>Two edits at once, and both land: the live python becomes a chunky knit scarf that follows the exact same coils around her neck, and her expression flips to a playful tongue-out. The red backdrop, the slicked hair, the dark lip and the green nails carry straight through, proof the model maps a new object onto the shape of the old one.</figcaption>
+      </figure>
+
+      <figure class="ex-card">
+        <div class="ex-head"><h3>Turn a head to profile</h3></div>
+        <img src="assets/example-seahorse.jpg" alt="A suited figure with a seahorse for a head, rotated from a front view to a full profile, the suit, the concrete corridor and the water all unchanged." loading="lazy">
+        <figcaption>A novel-view edit: the seahorse head swivels from a straight-on stare to a clean side profile, and the model keeps the whole surreal scene, the tailored suit, the wet concrete corridor, the ripples in the water. Same identity lock as an outfit swap, applied to a viewpoint change instead of clothing.</figcaption>
+      </figure>
+
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING / TRY IT NOW -->
+<section class="topsec">
+  <div class="col">
+    <div class="cta-hero">
+      <span class="cta-eyebrow">Iterate without a meter</span>
+      <h3 class="cta-h">Edit the picture. Keep the identity.</h3>
+      <p class="cta-sub">Edits like these are iteration machines. Pay-as-you-go, each edit runs 5.19-26 Spark ($0.026-$0.13). On <strong>Sogni Unlimited</strong> the meter disappears: $20/month (or $199/year) for fair-use unlimited rendering across every open-weight hosted model, Krea 2 Identity Edit included, with no credit counting and a 3-day trial for new subscribers.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://app.sogni.ai/create" target="_blank" rel="noopener">Start creating</a>
+        <a class="btn ghost" href="https://www.sogni.ai/unlimited" target="_blank" rel="noopener">Get Sogni Unlimited</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="band">
+    <p class="privacy">We care about your data in our <a href="https://www.sogni.ai/privacy-policy">privacy policy</a>.</p>
+    <div class="fbar">
+      <a class="wordmark" href="https://www.sogni.ai/"><img src="https://cdn.prod.website-files.com/6630875599550e7ce589dac0/697b965e99cf495a05a7745e_logoSogni_parentBrand_WordMark_DarkMode_White.png" alt="Sogni"></a>
+      <div class="social">
+        <a href="https://discord.gg/2JjzA2zrrc" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24"><path d="M20 5a17 17 0 0 0-4.2-1.3l-.2.5a13 13 0 0 1 3.7 1.2 14 14 0 0 0-12 0A13 13 0 0 1 11 4.2L10.8 3.7A17 17 0 0 0 6.5 5C3.7 9 3 13 3.3 17a17 17 0 0 0 5.2 2.6l.4-1a11 11 0 0 1-1.8-.9l.4-.3a12 12 0 0 0 10.6 0l.4.3a11 11 0 0 1-1.8.9l.4 1A17 17 0 0 0 22 17c.4-4.7-.7-8.7-2-12zM9.3 14.7c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7zm5.4 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7z"/></svg></a>
+        <a href="https://t.me/sogniai" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24"><path d="M21.9 4.4 2.9 11.6c-1 .4-1 1.4-.2 1.7l4.9 1.5 1.8 5.7c.2.6.4.7.9.4l2.7-2 4.7 3.5c.6.3 1 .1 1.2-.6L23 5.5c.2-.9-.4-1.4-1.1-1.1zM8.6 14.2l8.6-5.4c.4-.2.8.1.5.4l-7 6.3-.3 3-1.4-4.3z"/></svg></a>
+        <a href="https://www.youtube.com/@SogniAI?sub_confirmation=1" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.5a3 3 0 0 0-2-2.1C19 5 12 5 12 5s-7 0-9 .4A3 3 0 0 0 1 7.5 31 31 0 0 0 .7 12 31 31 0 0 0 1 16.5a3 3 0 0 0 2 2.1C5 19 12 19 12 19s7 0 9-.4a3 3 0 0 0 2-2.1c.3-1.5.3-4.5.3-4.5s0-3-.3-4.5zM9.8 14.8V9.2l4.8 2.8z"/></svg></a>
+        <a href="https://www.reddit.com/r/Sogni_Protocol/" aria-label="Reddit" title="Reddit"><svg viewBox="0 0 24 24"><path d="M22 11.2a2 2 0 0 0-3.4-1.4 9.8 9.8 0 0 0-5-1.5l.9-4 2.8.6a1.4 1.4 0 1 0 .2-1l-3.4-.7c-.2 0-.4.1-.4.3l-1 4.5a9.8 9.8 0 0 0-5.1 1.5A2 2 0 1 0 4 13.6a3.7 3.7 0 0 0 0 .7c0 3.3 3.6 5.9 8 5.9s8-2.6 8-5.9a3.7 3.7 0 0 0 0-.7 2 2 0 0 0 1-1.4zM8 13.5a1.4 1.4 0 1 1 1.4 1.4A1.4 1.4 0 0 1 8 13.5zm6.8 3.3a4.8 4.8 0 0 1-2.8.8 4.8 4.8 0 0 1-2.8-.8.4.4 0 0 1 .5-.6 4 4 0 0 0 2.3.6 4 4 0 0 0 2.3-.6.4.4 0 1 1 .5.6zm-.2-1.9a1.4 1.4 0 1 1 1.4-1.4 1.4 1.4 0 0 1-1.4 1.4z"/></svg></a>
+        <a href="https://instagram.com/sogni.ai" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2c-2.7 0-3 0-4.1.1-1 0-1.8.2-2.4.5a4.9 4.9 0 0 0-1.8 1.1A4.9 4.9 0 0 0 2.6 5.5c-.3.6-.5 1.4-.5 2.4C2 9 2 9.3 2 12s0 3 .1 4.1c0 1 .2 1.8.5 2.4a4.9 4.9 0 0 0 1.1 1.8 4.9 4.9 0 0 0 1.8 1.1c.6.3 1.4.5 2.4.5C9 22 9.3 22 12 22s3 0 4.1-.1c1 0 1.8-.2 2.4-.5a5.1 5.1 0 0 0 2.9-2.9c.3-.6.5-1.4.5-2.4C22 15 22 14.7 22 12s0-3-.1-4.1c0-1-.2-1.8-.5-2.4a4.9 4.9 0 0 0-1.1-1.8 4.9 4.9 0 0 0-1.8-1.1c-.6-.3-1.4-.5-2.4-.5C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1.9 0 1.5.2 1.8.3.5.2.8.4 1.1.7.3.3.5.6.7 1.1.1.3.3.9.3 1.8.1 1 .1 1.3.1 4s0 3-.1 4c0 .9-.2 1.5-.3 1.8-.2.5-.4.8-.7 1.1-.3.3-.6.5-1.1.7-.3.1-.9.3-1.8.3-1 .1-1.3.1-4 .1s-3 0-4-.1c-.9 0-1.5-.2-1.8-.3-.5-.2-.8-.4-1.1-.7-.3-.3-.5-.6-.7-1.1-.1-.3-.3-.9-.3-1.8-.1-1-.1-1.3-.1-4s0-3 .1-4c0-.9.2-1.5.3-1.8.2-.5.4-.8.7-1.1.3-.3.6-.5 1.1-.7.3-.1.9-.3 1.8-.3 1-.1 1.3-.1 4-.1zm0 3.1A5.1 5.1 0 1 0 17.1 12 5.1 5.1 0 0 0 12 6.9zm0 8.4A3.3 3.3 0 1 1 15.3 12 3.3 3.3 0 0 1 12 15.3zm5.3-8.6a1.2 1.2 0 1 0 1.2 1.2 1.2 1.2 0 0 0-1.2-1.2z"/></svg></a>
+        <a href="https://twitter.com/sogni_protocol" aria-label="X" title="X"><svg viewBox="0 0 24 24"><path d="M18.2 2h3.3l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.3 22H2l7.7-8.8L1.7 2h6.8l4.7 6.2zm-1.2 18h1.8L7.1 3.9H5.2z"/></svg></a>
+        <a href="https://www.linkedin.com/company/sogni-ai" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24"><path d="M20.4 3H3.6A.6.6 0 0 0 3 3.6v16.8a.6.6 0 0 0 .6.6h16.8a.6.6 0 0 0 .6-.6V3.6a.6.6 0 0 0-.6-.6zM8.3 18.3H5.5V9.5h2.8zM6.9 8.3a1.6 1.6 0 1 1 1.6-1.6 1.6 1.6 0 0 1-1.6 1.6zm11.4 10H15.5v-4.3c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.3v4.3H9.7V9.5h2.7v1.2a3 3 0 0 1 2.7-1.5c2.9 0 3.4 1.9 3.4 4.3z"/></svg></a>
+        <a href="https://github.com/Sogni-AI" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg></a>
+        <a href="https://medium.com/sogni" aria-label="Medium" title="Medium"><svg viewBox="0 0 24 24"><path d="M2.8 7.4a.7.7 0 0 0-.2-.6L1.1 5.1V5H6l3.7 8.1L13 5h4.6v.1l-1.3 1.2a.4.4 0 0 0-.1.4v9.2a.4.4 0 0 0 .1.4l1.2 1.2v.1h-6v-.1l1.3-1.3c.1-.1.1-.1.1-.4V8.1l-3.6 9.1h-.5L4.6 8.1v6.1a.9.9 0 0 0 .2.7l1.7 2v.1H1.7v-.1l1.7-2a.8.8 0 0 0 .2-.7z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      if(!el) return;
+      navigator.clipboard.writeText(el.innerText).then(function(){
+        var t = btn.textContent; btn.textContent = 'Copied';
+        setTimeout(function(){ btn.textContent = t; }, 1400);
+      });
+    });
+  });
+
+  /* add a Copy button to every prompt box (copies the quoted sentence) */
+  document.querySelectorAll('.prompt').forEach(function(box){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pcopy';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      var clone = box.cloneNode(true);
+      clone.querySelectorAll('b, .pcopy').forEach(function(n){ n.remove(); });
+      var txt = clone.textContent.replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim();
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent = 'Copied'; btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1400);
+      });
+    });
+    box.appendChild(btn);
+  });
+
+  /* image lightbox: click any content image to open fullscreen; close via X, backdrop, or Esc */
+  (function(){
+    var lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.innerHTML = '<button class="lb-close" aria-label="Close">&times;</button><img alt="">';
+    document.body.appendChild(lb);
+    var lbImg = lb.querySelector('img');
+    var closeBtn = lb.querySelector('.lb-close');
+    function openLb(src, alt){ lbImg.src = src; lbImg.alt = alt || ''; lb.classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeLb(){ lb.classList.remove('open'); lbImg.removeAttribute('src'); document.body.style.overflow = ''; }
+    document.querySelectorAll('img').forEach(function(im){
+      if (im.closest('.topbar') || im.closest('.bn-header') || im.closest('footer') || im.closest('.lightbox')) return;
+      im.classList.add('lb-zoom');
+      im.addEventListener('click', function(){ openLb(im.currentSrc || im.src, im.alt); });
+    });
+    closeBtn.addEventListener('click', closeLb);
+    lb.addEventListener('click', function(e){ if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && lb.classList.contains('open')) closeLb(); });
+  })();
+</script>
+</body>
+</html>
